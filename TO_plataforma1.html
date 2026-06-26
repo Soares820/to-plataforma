@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>T.O — Plataforma TEA</title>
+<style>
+:root{
+  --primary:#4A90D9;--primary-d:#2563EB;--primary-soft:rgba(74,144,217,.12);
+  --danger:#EF4444;--danger-soft:rgba(239,68,68,.10);
+  --warning:#F59E0B;--warning-soft:rgba(245,158,11,.10);
+  --success:#10B981;--success-soft:rgba(16,185,129,.10);
+  --purple:#8B5CF6;--purple-soft:rgba(139,92,246,.10);
+  --bg:#F0F4FA;--surface:#FFF;--surface2:#F8FAFE;
+  --text:#0D1B2A;--text2:#5A6A85;--text3:#94A3B8;
+  --border:rgba(13,27,42,.09);
+  --sh:0 2px 16px rgba(13,27,42,.07);--sh-lg:0 8px 32px rgba(13,27,42,.12);
+  --sw:240px;
+}
+[data-theme="dark"]{
+  --bg:#0B1220;--surface:#111A2E;--surface2:#0F1825;
+  --text:#EAF0FF;--text2:#AAB6D6;--text3:#5A6A85;
+  --border:rgba(255,255,255,.08);
+  --sh:0 2px 16px rgba(0,0,0,.25);--sh-lg:0 8px 32px rgba(0,0,0,.40);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+.screen{display:none}.screen.active{display:flex;flex-direction:column;min-height:100vh}
+#login.active{align-items:center;justify-content:center}
+.app-shell{display:none;height:100vh;overflow:hidden}.app-shell.active{display:flex}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);flex-shrink:0;background:var(--surface);border-right:1.5px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow:hidden;transition:width .25s;position:relative;z-index:200}
+.sidebar.collapsed{width:64px}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1.5px solid var(--border);min-height:60px;flex-shrink:0}
+.sb-dot{width:32px;height:32px;border-radius:9px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0}
+.sb-name{font-size:14px;font-weight:900;color:var(--text);white-space:nowrap;overflow:hidden;transition:opacity .2s}
+.sidebar.collapsed .sb-name{opacity:0;width:0}
+.sb-toggle{position:absolute;right:-12px;top:20px;width:24px;height:24px;border-radius:99px;background:var(--surface);border:1.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text2);transition:all .18s;z-index:10;box-shadow:var(--sh)}
+.sb-toggle:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.sb-sec{padding:8px 10px 2px;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;transition:opacity .2s}
+.sidebar.collapsed .sb-sec{opacity:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:11px;margin:1px 8px;cursor:pointer;transition:all .18s;font-size:13px;font-weight:600;color:var(--text2);border:none;background:transparent;width:calc(100% - 16px);text-align:left;font-family:inherit;white-space:nowrap;overflow:hidden}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--primary-soft);color:var(--primary);font-weight:800}
+.nav-icon{font-size:17px;flex-shrink:0;width:20px;text-align:center}
+.nav-lbl{overflow:hidden;transition:opacity .2s;white-space:nowrap}
+.sidebar.collapsed .nav-lbl{opacity:0;width:0}
+.nav-bdg{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:99px;flex-shrink:0;transition:opacity .2s}
+.sidebar.collapsed .nav-bdg{opacity:0;width:0;overflow:hidden;padding:0}
+.sb-profile{margin-top:auto;border-top:1.5px solid var(--border);padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .18s;overflow:hidden}
+.sb-profile:hover{background:var(--surface2)}
+.p-av{width:34px;height:34px;border-radius:99px;flex-shrink:0;background:var(--primary-soft);border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--primary)}
+.p-info{overflow:hidden;transition:opacity .2s}
+.sidebar.collapsed .p-info{opacity:0;width:0}
+.p-name{font-size:12px;font-weight:800;color:var(--text);white-space:nowrap}
+.p-role{font-size:10px;color:var(--text3);white-space:nowrap}
+
+/* MAIN */
+.main-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:60px;background:var(--surface);border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 22px;flex-shrink:0;box-shadow:var(--sh);z-index:100}
+.tb-l{display:flex;align-items:center;gap:12px}
+.tb-title{font-size:15px;font-weight:900;color:var(--text)}
+.tb-sub{font-size:11px;color:var(--text2);margin-top:1px}
+.tb-r{display:flex;align-items:center;gap:8px}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:6px 13px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;font-size:12px;font-weight:700;transition:all .18s;font-family:inherit;white-space:nowrap}
+.tb-btn:hover{border-color:var(--primary);color:var(--primary)}
+.tb-ico{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .18s}
+.tb-ico:hover{border-color:var(--primary);color:var(--primary)}
+.notif-dot{position:relative}
+.notif-dot::after{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:99px;background:var(--danger);border:2px solid var(--surface)}
+.page-scroll{flex:1;overflow-y:auto}
+.page-body{padding:22px;max-width:1200px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding-bottom:90px}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.col{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;align-items:center;gap:10px}
+.rowb{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* CARD */
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:17px;padding:17px;box-shadow:var(--sh)}
+
+/* KPI */
+.kpi{background:var(--surface);border:1.5px solid var(--border);border-radius:17px;padding:16px 18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:3px;transition:box-shadow .18s,transform .18s;cursor:default}
+.kpi:hover{box-shadow:var(--sh-lg);transform:translateY(-2px)}
+.kpi-ico{font-size:20px;margin-bottom:4px}
+.kpi-val{font-size:26px;font-weight:900;color:var(--text);line-height:1}
+.kpi-lbl{font-size:11px;font-weight:700;color:var(--text2)}
+.kpi-d{font-size:11px;font-weight:700;margin-top:5px;display:inline-flex;align-items:center;gap:3px}
+.up{color:var(--success)}.dn{color:var(--danger)}.neu{color:var(--text3)}
+
+/* SECTION */
+.stitle{font-size:14px;font-weight:800;color:var(--text)}
+.ssub{font-size:12px;color:var(--text2);margin-top:2px}
+h1{font-size:22px;font-weight:900;line-height:1.2}
+h2{font-size:17px;font-weight:800}
+
+/* TAGS */
+.tag{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:800;border:1.5px solid}
+.tp{background:var(--primary-soft);color:var(--primary);border-color:rgba(74,144,217,.25)}
+.td{background:var(--danger-soft);color:var(--danger);border-color:rgba(239,68,68,.25)}
+.tw{background:var(--warning-soft);color:var(--warning);border-color:rgba(245,158,11,.25)}
+.ts{background:var(--success-soft);color:var(--success);border-color:rgba(16,185,129,.25)}
+.tu{background:var(--purple-soft);color:var(--purple);border-color:rgba(139,92,246,.25)}
+
+/* LIST */
+.li{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:1.5px solid var(--border)}
+.li:last-child{border:none;padding-bottom:0}
+.li-dot{width:8px;height:8px;border-radius:99px;flex-shrink:0;margin-top:5px}
+.li-b{flex:1}
+.li-t{font-size:13px;font-weight:700;color:var(--text)}
+.li-d{font-size:11px;color:var(--text2);margin-top:1px}
+
+/* ACT ROW */
+.act{display:flex;align-items:center;gap:11px;padding:11px;border-radius:12px;background:var(--surface2);border:1.5px solid var(--border);transition:all .18s}
+.act:hover{border-color:var(--primary);background:var(--primary-soft)}
+.act-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.act-b{flex:1}
+.act-t{font-size:13px;font-weight:700;color:var(--text)}
+.act-d{font-size:11px;color:var(--text2);margin-top:1px}
+
+/* PROGRESS */
+.pt{height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+.pf{height:100%;border-radius:99px;background:var(--primary);transition:width .5s}
+
+/* ALERT */
+.al{padding:11px 13px;border-radius:11px;border:1.5px solid;font-size:13px;font-weight:600;display:flex;gap:9px;align-items:flex-start}
+.ald{background:var(--danger-soft);border-color:rgba(239,68,68,.25);color:var(--danger)}
+.als{background:var(--success-soft);border-color:rgba(16,185,129,.25);color:var(--success)}
+.alw{background:var(--warning-soft);border-color:rgba(245,158,11,.25);color:var(--warning)}
+.alp{background:var(--primary-soft);border-color:rgba(74,144,217,.25);color:var(--primary)}
+
+/* INPUT */
+.fld{display:flex;flex-direction:column;gap:5px}
+.lbl{font-size:10px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.inp{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:9px 12px;font-size:14px;color:var(--text);transition:border .18s;width:100%;font-family:inherit}
+.inp:focus{outline:none;border-color:var(--primary)}
+.inp::placeholder{color:var(--text3)}
+textarea.inp{resize:vertical;min-height:88px}
+
+/* BTN */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;cursor:pointer;font-size:13px;font-weight:800;border-radius:10px;padding:8px 15px;transition:all .18s;font-family:inherit;white-space:nowrap}
+.bp{background:var(--primary);color:#fff}.bp:hover{background:var(--primary-d);transform:translateY(-1px)}
+.bo{background:var(--surface);color:var(--text);border:1.5px solid var(--border)}.bo:hover{border-color:var(--primary);color:var(--primary)}
+.bd{background:var(--danger);color:#fff}.bd:hover{filter:brightness(1.1)}
+.bg{background:transparent;color:var(--text2);padding:6px 11px}.bg:hover{color:var(--primary)}
+.bsm{padding:5px 11px;font-size:11px;border-radius:8px}
+.bpill{border-radius:999px}
+.bw{width:100%}
+
+/* CHIP */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;border:1.5px solid var(--border);background:var(--surface2);color:var(--text2)}
+
+/* HR */
+.hr{height:1.5px;background:var(--border);border:none;margin:0}
+
+/* BARS */
+.bc{display:flex;align-items:flex-end;gap:7px;height:88px;margin-top:6px}
+.bcc{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.bar{width:100%;border-radius:5px 5px 0 0;background:var(--primary);opacity:.7;transition:opacity .18s;cursor:default}
+.bar:hover{opacity:1}
+.blbl{font-size:10px;color:var(--text3);font-weight:600}
+
+/* RING */
+.ring{position:relative;width:84px;height:84px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ring-v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-p{font-size:18px;font-weight:900;color:var(--text)}
+.ring-s{font-size:10px;color:var(--text2)}
+
+/* SEVERITY */
+.sv{border:2px solid var(--border);border-radius:10px;padding:9px 13px;cursor:pointer;background:transparent;font-family:inherit;font-size:12px;font-weight:800;color:var(--text2);transition:all .18s}
+.sv:hover{border-color:var(--primary);color:var(--primary)}
+.sv1{border-color:var(--success)!important;color:var(--success)!important;background:var(--success-soft)!important}
+.sv2{border-color:var(--warning)!important;color:var(--warning)!important;background:var(--warning-soft)!important}
+.sv3{border-color:var(--danger)!important;color:var(--danger)!important;background:var(--danger-soft)!important}
+
+/* TABS */
+.tabs{display:flex;gap:3px;background:var(--surface2);border-radius:10px;padding:3px;border:1.5px solid var(--border)}
+.tab{flex:1;text-align:center;padding:6px 9px;border-radius:7px;font-size:11px;font-weight:800;color:var(--text2);cursor:pointer;border:none;background:transparent;font-family:inherit;transition:all .18s}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:var(--sh)}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 60px)}
+.chat-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:9px}
+.chat-bar{padding:11px 18px;background:var(--surface);border-top:1.5px solid var(--border);display:flex;gap:9px}
+.bubble{max-width:72%;padding:9px 13px;border-radius:15px;font-size:13px;line-height:1.5}
+.bubble.me{background:var(--primary);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.bubble.ot{background:var(--surface);border:1.5px solid var(--border);color:var(--text);align-self:flex-start;border-bottom-left-radius:3px}
+.cr{display:flex;gap:7px}.cr.me{justify-content:flex-end}
+.cav{width:26px;height:26px;border-radius:99px;background:var(--primary-soft);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:var(--primary);flex-shrink:0;align-self:flex-end}
+.cts{font-size:10px;color:var(--text3);margin-top:2px}.cr.me .cts{text-align:right}
+
+/* FAB */
+.fab-wrap{position:fixed;bottom:24px;right:24px;z-index:9000;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.fab-menu{display:flex;flex-direction:column;gap:7px;align-items:flex-end;pointer-events:none;opacity:0;transform:translateY(10px) scale(.95);transition:all .25s cubic-bezier(.34,1.56,.64,1);transform-origin:bottom right}
+.fab-menu.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.fab-opt{display:flex;align-items:center;gap:9px;background:var(--surface);border:1.5px solid var(--border);border-radius:13px;padding:9px 15px;cursor:pointer;box-shadow:var(--sh-lg);transition:all .18s;font-size:12px;font-weight:800;color:var(--text);white-space:nowrap;font-family:inherit}
+.fab-opt:hover{border-color:var(--primary);color:var(--primary);transform:translateX(-3px)}
+.fo-ico{font-size:17px}
+.fab-btn{width:54px;height:54px;border-radius:99px;background:var(--primary);color:#fff;border:none;cursor:pointer;font-size:22px;box-shadow:0 6px 24px rgba(74,144,217,.45);transition:all .25s;display:flex;align-items:center;justify-content:center;position:relative}
+.fab-btn:hover{background:var(--primary-d);transform:scale(1.07)}
+.fab-btn.open{transform:rotate(45deg);background:var(--danger)}
+.fab-pulse{position:absolute;inset:-5px;border-radius:99px;border:2px solid rgba(74,144,217,.4);animation:pulse 2s infinite;pointer-events:none}
+@keyframes pulse{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:0;transform:scale(1.3)}}
+.fab-tip{position:absolute;right:62px;bottom:50%;transform:translateY(50%);background:var(--text);color:var(--bg);font-size:11px;font-weight:800;padding:4px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s}
+.fab-btn:hover .fab-tip{opacity:1}
+
+/* MODAL */
+.mb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:800;align-items:center;justify-content:center;padding:20px}
+.mb.open{display:flex}
+.modal{background:var(--surface);border-radius:20px;padding:24px;width:100%;max-width:460px;box-shadow:var(--sh-lg);border:1.5px solid var(--border)}
+.m-title{font-size:17px;font-weight:900;margin-bottom:4px}
+.m-sub{font-size:13px;color:var(--text2);margin-bottom:16px}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:11px;font-size:12px;font-weight:800;box-shadow:var(--sh-lg);z-index:9999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* LOGIN */
+#login{background:#020c18;position:relative;overflow:hidden}
+#login-bg-svg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.lbox{position:relative;z-index:1}
+.lbox{width:100%;max-width:440px;background:rgba(17,26,46,.90);border:1.5px solid rgba(255,255,255,.10);border-radius:24px;padding:28px;backdrop-filter:blur(12px);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.l-brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.l-dot{width:38px;height:38px;border-radius:12px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff}
+.l-name{font-size:18px;font-weight:900;color:#EAF0FF}
+.l-tag{font-size:11px;color:rgba(234,240,255,.55);margin-top:1px}
+.l-title{font-size:24px;font-weight:900;color:#EAF0FF;margin-top:24px;margin-bottom:4px}
+.l-sub{font-size:12px;color:rgba(234,240,255,.60);margin-bottom:20px}
+.l-lbl{font-size:10px;font-weight:800;color:rgba(234,240,255,.65);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.linp{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;font-size:14px;color:#EAF0FF;width:100%;font-family:inherit;margin-bottom:11px;transition:border .18s}
+.linp:focus{outline:none;border-color:var(--primary)}.linp::placeholder{color:rgba(234,240,255,.30)}
+.l-roles{display:flex;gap:9px;margin:12px 0}
+.l-role{flex:1;border:1.5px solid rgba(255,255,255,.14);border-radius:12px;padding:12px;cursor:pointer;text-align:center;transition:all .18s;background:rgba(255,255,255,.03)}
+.l-role:hover{border-color:var(--primary)}.l-role.active{border-color:var(--primary);background:rgba(74,144,217,.14)}
+.l-rico{font-size:19px;margin-bottom:3px}.l-rlbl{font-size:12px;font-weight:900;color:#EAF0FF}.l-rsub{font-size:10px;color:rgba(234,240,255,.50);margin-top:1px}
+.l-btn{width:100%;margin-top:2px;padding:12px;font-size:14px;border-radius:12px;border:none;cursor:pointer;font-weight:900;background:var(--primary);color:#fff;transition:all .18s;font-family:inherit}
+.l-btn:hover{background:var(--primary-d);transform:translateY(-1px)}
+.l-err{background:rgba(239,68,68,.15);border:1.5px solid rgba(239,68,68,.30);border-radius:9px;padding:8px 12px;font-size:12px;color:#FCA5A5;margin-bottom:11px;display:none}
+.l-ftr{text-align:center;margin-top:14px;font-size:10px;color:rgba(234,240,255,.35)}
+
+/* MOBILE */
+.sb-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:190}
+.sb-ov.open{display:block}
+@media(max-width:768px){
+  .sidebar{position:fixed;top:0;left:0;height:100vh;transform:translateX(-100%);width:var(--sw)!important;z-index:200}
+  .sidebar.mob-open{transform:translateX(0)}.sidebar.collapsed{transform:translateX(-100%)}
+  .sidebar.collapsed.mob-open{transform:translateX(0)}.sb-toggle{display:none}
+  .g2,.g3,.g4{grid-template-columns:1fr}.page-body{padding:14px}.topbar{padding:0 14px}
+  h1{font-size:18px}.hide-mob{display:none}
+}
+@media(max-width:480px){.g3,.g4{grid-template-columns:1fr 1fr}}
+
+.mt1{margin-top:4px}.mt2{margin-top:8px}.mt3{margin-top:12px}.mt4{margin-top:16px}
+.mb3{margin-bottom:12px}.mb4{margin-bottom:16px}
+.ts{color:var(--text2);font-size:12px}.tm{color:var(--text3);font-size:11px}
+.tcp{color:var(--primary)}.tcs{color:var(--success)}.tcd{color:var(--danger)}.tcw{color:var(--warning)}
+.fw9{font-weight:900}.fw7{font-weight:700}
+.hidden{display:none!important}.f1{flex:1}.center{text-align:center}
+.view{display:none}.view.show{display:block}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<div class="sb-ov" id="sbov" onclick="closeMob()"></div>
+
+<!-- LOGIN -->
+<div class="screen active" id="login">
+  <!-- Fundo tech TEA -->
+  <svg id="login-bg-svg" viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <!-- Gradiente de fundo -->
+      <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#020c18"/>
+        <stop offset="50%" stop-color="#040f22"/>
+        <stop offset="100%" stop-color="#030a14"/>
+      </linearGradient>
+      <!-- Glow azul -->
+      <radialGradient id="glow-blue" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#4A90D9" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#4A90D9" stop-opacity="0"/>
+      </radialGradient>
+      <!-- Glow roxo -->
+      <radialGradient id="glow-purple" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.30"/>
+        <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+      </radialGradient>
+      <!-- Glow verde -->
+      <radialGradient id="glow-green" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#10B981" stop-opacity="0.20"/>
+        <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+      </radialGradient>
+      <!-- Filtro glow -->
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="glow-lg" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="8" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="blur-xl"><feGaussianBlur stdDeviation="60"/></filter>
+      <filter id="blur-md"><feGaussianBlur stdDeviation="25"/></filter>
+      <!-- Grade hexagonal -->
+      <pattern id="hex-grid" x="0" y="0" width="60" height="52" patternUnits="userSpaceOnUse">
+        <polygon points="30,2 52,14 52,38 30,50 8,38 8,14" fill="none" stroke="#4A90D9" stroke-width="0.4" opacity="0.3"/>
+      </pattern>
+      <!-- Grade de linhas finas -->
+      <pattern id="line-grid" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="80" y2="0" stroke="#1a3a5c" stroke-width="0.5"/>
+        <line x1="0" y1="0" x2="0" y2="80" stroke="#1a3a5c" stroke-width="0.5"/>
+      </pattern>
+    </defs>
+
+    <!-- Base escura -->
+    <rect width="1440" height="900" fill="url(#bg-grad)"/>
+
+    <!-- Grade de linhas -->
+    <rect width="1440" height="900" fill="url(#line-grid)" opacity="0.4"/>
+
+    <!-- Grade hexagonal sobreposta -->
+    <rect width="1440" height="900" fill="url(#hex-grid)" opacity="0.6"/>
+
+    <!-- Manchas de luz ambiente (glows grandes) -->
+    <ellipse cx="180" cy="200" rx="380" ry="280" fill="url(#glow-blue)" filter="url(#blur-xl)" opacity="0.9"/>
+    <ellipse cx="1300" cy="720" rx="340" ry="260" fill="url(#glow-purple)" filter="url(#blur-xl)" opacity="0.9"/>
+    <ellipse cx="800" cy="450" rx="300" ry="220" fill="url(#glow-green)" filter="url(#blur-xl)" opacity="0.5"/>
+    <ellipse cx="1100" cy="150" rx="220" ry="180" fill="url(#glow-blue)" filter="url(#blur-md)" opacity="0.6"/>
+    <ellipse cx="300" cy="750" rx="200" ry="160" fill="url(#glow-purple)" filter="url(#blur-md)" opacity="0.5"/>
+
+    <!-- === REDE NEURAL / NÓS CONECTADOS === -->
+    <!-- Linha principal horizontal -->
+    <g opacity="0.5">
+      <!-- Camada 1 (esquerda) -->
+      <line x1="60" y1="300" x2="220" y2="200" stroke="#4A90D9" stroke-width="1" opacity="0.6"/>
+      <line x1="60" y1="300" x2="220" y2="350" stroke="#4A90D9" stroke-width="1" opacity="0.6"/>
+      <line x1="60" y1="300" x2="220" y2="480" stroke="#4A90D9" stroke-width="1" opacity="0.4"/>
+      <line x1="60" y1="550" x2="220" y2="480" stroke="#4A90D9" stroke-width="1" opacity="0.5"/>
+      <line x1="60" y1="550" x2="220" y2="650" stroke="#4A90D9" stroke-width="1" opacity="0.5"/>
+
+      <!-- Camada 2 -->
+      <line x1="220" y1="200" x2="430" y2="150" stroke="#4A90D9" stroke-width="1" opacity="0.5"/>
+      <line x1="220" y1="200" x2="430" y2="300" stroke="#4A90D9" stroke-width="1" opacity="0.5"/>
+      <line x1="220" y1="350" x2="430" y2="300" stroke="#4A90D9" stroke-width="1" opacity="0.5"/>
+      <line x1="220" y1="350" x2="430" y2="430" stroke="#4A90D9" stroke-width="1" opacity="0.4"/>
+      <line x1="220" y1="480" x2="430" y2="430" stroke="#4A90D9" stroke-width="1" opacity="0.5"/>
+      <line x1="220" y1="480" x2="430" y2="580" stroke="#4A90D9" stroke-width="1" opacity="0.4"/>
+      <line x1="220" y1="650" x2="430" y2="580" stroke="#4A90D9" stroke-width="1" opacity="0.5"/>
+      <line x1="220" y1="650" x2="430" y2="730" stroke="#4A90D9" stroke-width="1" opacity="0.4"/>
+
+      <!-- Camada 3 -->
+      <line x1="430" y1="150" x2="660" y2="220" stroke="#8B5CF6" stroke-width="1" opacity="0.5"/>
+      <line x1="430" y1="300" x2="660" y2="220" stroke="#8B5CF6" stroke-width="1" opacity="0.5"/>
+      <line x1="430" y1="300" x2="660" y2="380" stroke="#8B5CF6" stroke-width="1" opacity="0.5"/>
+      <line x1="430" y1="430" x2="660" y2="380" stroke="#8B5CF6" stroke-width="1" opacity="0.5"/>
+      <line x1="430" y1="430" x2="660" y2="520" stroke="#8B5CF6" stroke-width="1" opacity="0.4"/>
+      <line x1="430" y1="580" x2="660" y2="520" stroke="#8B5CF6" stroke-width="1" opacity="0.5"/>
+      <line x1="430" y1="580" x2="660" y2="680" stroke="#8B5CF6" stroke-width="1" opacity="0.4"/>
+      <line x1="430" y1="730" x2="660" y2="680" stroke="#8B5CF6" stroke-width="1" opacity="0.4"/>
+
+      <!-- Camada 4 (direita) -->
+      <line x1="660" y1="220" x2="900" y2="160" stroke="#10B981" stroke-width="1" opacity="0.5"/>
+      <line x1="660" y1="220" x2="900" y2="320" stroke="#10B981" stroke-width="1" opacity="0.4"/>
+      <line x1="660" y1="380" x2="900" y2="320" stroke="#10B981" stroke-width="1" opacity="0.5"/>
+      <line x1="660" y1="380" x2="900" y2="480" stroke="#10B981" stroke-width="1" opacity="0.4"/>
+      <line x1="660" y1="520" x2="900" y2="480" stroke="#10B981" stroke-width="1" opacity="0.5"/>
+      <line x1="660" y1="520" x2="900" y2="620" stroke="#10B981" stroke-width="1" opacity="0.4"/>
+      <line x1="660" y1="680" x2="900" y2="620" stroke="#10B981" stroke-width="1" opacity="0.5"/>
+      <line x1="660" y1="680" x2="900" y2="760" stroke="#10B981" stroke-width="1" opacity="0.3"/>
+
+      <!-- Camada 5 (extrema direita) -->
+      <line x1="900" y1="160" x2="1100" y2="240" stroke="#4A90D9" stroke-width="1" opacity="0.4"/>
+      <line x1="900" y1="320" x2="1100" y2="240" stroke="#4A90D9" stroke-width="1" opacity="0.4"/>
+      <line x1="900" y1="320" x2="1100" y2="420" stroke="#4A90D9" stroke-width="1" opacity="0.4"/>
+      <line x1="900" y1="480" x2="1100" y2="420" stroke="#4A90D9" stroke-width="1" opacity="0.4"/>
+      <line x1="900" y1="480" x2="1100" y2="560" stroke="#4A90D9" stroke-width="1" opacity="0.3"/>
+      <line x1="900" y1="620" x2="1100" y2="560" stroke="#4A90D9" stroke-width="1" opacity="0.4"/>
+      <line x1="900" y1="620" x2="1100" y2="700" stroke="#4A90D9" stroke-width="1" opacity="0.3"/>
+      <line x1="1100" y1="240" x2="1380" y2="300" stroke="#8B5CF6" stroke-width="1" opacity="0.4"/>
+      <line x1="1100" y1="420" x2="1380" y2="300" stroke="#8B5CF6" stroke-width="1" opacity="0.3"/>
+      <line x1="1100" y1="420" x2="1380" y2="560" stroke="#8B5CF6" stroke-width="1" opacity="0.4"/>
+      <line x1="1100" y1="560" x2="1380" y2="560" stroke="#8B5CF6" stroke-width="1" opacity="0.3"/>
+      <line x1="1100" y1="700" x2="1380" y2="700" stroke="#8B5CF6" stroke-width="1" opacity="0.4"/>
+    </g>
+
+    <!-- NÓS da rede neural com glow -->
+    <g filter="url(#glow)">
+      <!-- Camada 1 -->
+      <circle cx="60" cy="300" r="5" fill="#4A90D9" opacity="0.9"/>
+      <circle cx="60" cy="550" r="5" fill="#4A90D9" opacity="0.8"/>
+      <!-- Camada 2 -->
+      <circle cx="220" cy="200" r="5" fill="#4A90D9" opacity="0.9"/>
+      <circle cx="220" cy="350" r="4" fill="#4A90D9" opacity="0.7"/>
+      <circle cx="220" cy="480" r="5" fill="#4A90D9" opacity="0.8"/>
+      <circle cx="220" cy="650" r="4" fill="#4A90D9" opacity="0.7"/>
+      <!-- Camada 3 -->
+      <circle cx="430" cy="150" r="5" fill="#8B5CF6" opacity="0.9"/>
+      <circle cx="430" cy="300" r="4" fill="#8B5CF6" opacity="0.8"/>
+      <circle cx="430" cy="430" r="5" fill="#8B5CF6" opacity="0.9"/>
+      <circle cx="430" cy="580" r="4" fill="#8B5CF6" opacity="0.7"/>
+      <circle cx="430" cy="730" r="4" fill="#8B5CF6" opacity="0.6"/>
+      <!-- Camada 4 -->
+      <circle cx="660" cy="220" r="6" fill="#10B981" opacity="0.95"/>
+      <circle cx="660" cy="380" r="5" fill="#10B981" opacity="0.85"/>
+      <circle cx="660" cy="520" r="6" fill="#10B981" opacity="0.9"/>
+      <circle cx="660" cy="680" r="4" fill="#10B981" opacity="0.7"/>
+      <!-- Camada 5 -->
+      <circle cx="900" cy="160" r="5" fill="#4A90D9" opacity="0.8"/>
+      <circle cx="900" cy="320" r="4" fill="#4A90D9" opacity="0.7"/>
+      <circle cx="900" cy="480" r="5" fill="#4A90D9" opacity="0.8"/>
+      <circle cx="900" cy="620" r="4" fill="#4A90D9" opacity="0.7"/>
+      <circle cx="900" cy="760" r="3" fill="#4A90D9" opacity="0.5"/>
+      <!-- Camada 6 -->
+      <circle cx="1100" cy="240" r="5" fill="#8B5CF6" opacity="0.8"/>
+      <circle cx="1100" cy="420" r="5" fill="#8B5CF6" opacity="0.8"/>
+      <circle cx="1100" cy="560" r="4" fill="#8B5CF6" opacity="0.7"/>
+      <circle cx="1100" cy="700" r="4" fill="#8B5CF6" opacity="0.6"/>
+      <!-- Camada 7 -->
+      <circle cx="1380" cy="300" r="5" fill="#10B981" opacity="0.7"/>
+      <circle cx="1380" cy="560" r="4" fill="#10B981" opacity="0.6"/>
+      <circle cx="1380" cy="700" r="4" fill="#10B981" opacity="0.5"/>
+    </g>
+
+    <!-- NÓS com halo (destacados) -->
+    <g>
+      <circle cx="660" cy="220" r="14" fill="#10B981" opacity="0.08"/>
+      <circle cx="660" cy="520" r="14" fill="#10B981" opacity="0.08"/>
+      <circle cx="430" cy="430" r="12" fill="#8B5CF6" opacity="0.10"/>
+      <circle cx="220" cy="200" r="12" fill="#4A90D9" opacity="0.10"/>
+      <circle cx="1100" cy="420" r="12" fill="#8B5CF6" opacity="0.08"/>
+    </g>
+
+    <!-- === PARTÍCULAS FLUTUANTES === -->
+    <g opacity="0.7">
+      <!-- Partículas azuis -->
+      <circle cx="500" cy="80" r="1.5" fill="#4A90D9">
+        <animate attributeName="cy" values="80;70;80" dur="4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="750" cy="130" r="1" fill="#4A90D9">
+        <animate attributeName="cy" values="130;118;130" dur="5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="1050" cy="90" r="1.5" fill="#4A90D9">
+        <animate attributeName="cy" values="90;78;90" dur="3.5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="340" cy="820" r="1.5" fill="#4A90D9">
+        <animate attributeName="cy" values="820;808;820" dur="4.5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="980" cy="800" r="1" fill="#4A90D9">
+        <animate attributeName="cy" values="800;790;800" dur="6s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Partículas roxas -->
+      <circle cx="1250" cy="100" r="1.5" fill="#8B5CF6">
+        <animate attributeName="cy" values="100;88;100" dur="5.5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="600" cy="860" r="1" fill="#8B5CF6">
+        <animate attributeName="cy" values="860;850;860" dur="4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="1350" cy="450" r="1.5" fill="#8B5CF6">
+        <animate attributeName="cx" values="1350;1360;1350" dur="5s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Partículas verdes -->
+      <circle cx="80" cy="700" r="1.5" fill="#10B981">
+        <animate attributeName="cy" values="700;688;700" dur="4.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="1200" cy="830" r="1" fill="#10B981">
+        <animate attributeName="cy" values="830;820;830" dur="5.8s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+
+    <!-- === CIRCUITO INTEGRADO (canto superior direito) === -->
+    <g transform="translate(1150,30)" opacity="0.45" stroke="#4A90D9" stroke-width="1.2" fill="none">
+      <!-- chip -->
+      <rect x="60" y="40" width="80" height="60" rx="4" stroke="#4A90D9" stroke-width="1.5"/>
+      <!-- pinos esquerda -->
+      <line x1="60" y1="55" x2="40" y2="55"/><line x1="40" y1="55" x2="40" y2="20"/>
+      <line x1="60" y1="68" x2="30" y2="68"/><line x1="30" y1="68" x2="30" y2="20"/>
+      <line x1="60" y1="81" x2="20" y2="81"/><line x1="20" y1="81" x2="20" y2="20"/>
+      <!-- pinos direita -->
+      <line x1="140" y1="55" x2="160" y2="55"/><line x1="160" y1="55" x2="160" y2="20"/>
+      <line x1="140" y1="68" x2="170" y2="68"/><line x1="170" y1="68" x2="170" y2="20"/>
+      <line x1="140" y1="81" x2="180" y2="81"/><line x1="180" y1="81" x2="180" y2="20"/>
+      <!-- pinos baixo -->
+      <line x1="80" y1="100" x2="80" y2="120"/><line x1="80" y1="120" x2="20" y2="120"/>
+      <line x1="100" y1="100" x2="100" y2="130"/>
+      <line x1="120" y1="100" x2="120" y2="120"/><line x1="120" y1="120" x2="180" y2="120"/>
+      <!-- detalhe interno chip -->
+      <rect x="75" y="55" width="50" height="30" rx="2" stroke="#8B5CF6" stroke-width="1" opacity="0.6"/>
+      <line x1="85" y1="62" x2="115" y2="62" stroke="#8B5CF6" stroke-width="0.8" opacity="0.6"/>
+      <line x1="85" y1="70" x2="115" y2="70" stroke="#8B5CF6" stroke-width="0.8" opacity="0.6"/>
+      <line x1="85" y1="78" x2="105" y2="78" stroke="#8B5CF6" stroke-width="0.8" opacity="0.6"/>
+      <!-- dots nos pinos -->
+      <circle cx="40" cy="20" r="2.5" fill="#4A90D9" opacity="0.8"/>
+      <circle cx="30" cy="20" r="2.5" fill="#4A90D9" opacity="0.8"/>
+      <circle cx="20" cy="20" r="2.5" fill="#4A90D9" opacity="0.8"/>
+      <circle cx="160" cy="20" r="2.5" fill="#8B5CF6" opacity="0.8"/>
+      <circle cx="170" cy="20" r="2.5" fill="#8B5CF6" opacity="0.8"/>
+      <circle cx="180" cy="20" r="2.5" fill="#8B5CF6" opacity="0.8"/>
+    </g>
+
+    <!-- === CIRCUITO (canto inferior esquerdo) === -->
+    <g transform="translate(20,680)" opacity="0.35" stroke="#8B5CF6" stroke-width="1" fill="none">
+      <rect x="40" y="20" width="60" height="44" rx="3" stroke-width="1.5"/>
+      <line x1="40" y1="32" x2="20" y2="32"/><circle cx="16" cy="32" r="3" fill="#8B5CF6"/>
+      <line x1="40" y1="42" x2="10" y2="42"/><circle cx="6" cy="42" r="3" fill="#8B5CF6"/>
+      <line x1="40" y1="52" x2="20" y2="52"/><circle cx="16" cy="52" r="3" fill="#8B5CF6"/>
+      <line x1="100" y1="32" x2="120" y2="32"/><circle cx="124" cy="32" r="3" fill="#10B981"/>
+      <line x1="100" y1="42" x2="130" y2="42"/><circle cx="134" cy="42" r="3" fill="#10B981"/>
+      <line x1="100" y1="52" x2="120" y2="52"/><circle cx="124" cy="52" r="3" fill="#10B981"/>
+      <line x1="60" y1="64" x2="60" y2="80"/><line x1="60" y1="80" x2="20" y2="80"/>
+      <line x1="80" y1="64" x2="80" y2="90"/><circle cx="80" cy="94" r="3" fill="#4A90D9"/>
+    </g>
+
+    <!-- === ONDAS DE DADOS (bottom) === -->
+    <g opacity="0.12" fill="none" stroke="#4A90D9" stroke-width="1.5">
+      <path d="M0,860 Q180,840 360,860 Q540,880 720,860 Q900,840 1080,860 Q1260,880 1440,860"/>
+      <path d="M0,875 Q180,855 360,875 Q540,895 720,875 Q900,855 1080,875 Q1260,895 1440,875"/>
+    </g>
+    <g opacity="0.08" fill="none" stroke="#8B5CF6" stroke-width="1">
+      <path d="M0,850 Q240,830 480,850 Q720,870 960,850 Q1200,830 1440,850"/>
+    </g>
+
+    <!-- === SCANNER LINE (efeito scan animado) === -->
+    <rect x="0" y="0" width="1440" height="2" fill="url(#glow-blue)" opacity="0.15">
+      <animate attributeName="y" values="0;900;0" dur="8s" repeatCount="indefinite" calcMode="linear"/>
+    </rect>
+
+    <!-- === HEXÁGONOS TECH (decorativos) === -->
+    <g opacity="0.25" fill="none" stroke="#4A90D9" stroke-width="1.2">
+      <polygon points="1420,780 1440,768 1440,744 1420,732 1400,744 1400,768" transform="scale(1.5) translate(-260,-420)"/>
+    </g>
+    <g opacity="0.2" fill="none" stroke="#8B5CF6" stroke-width="1">
+      <polygon points="100,50 130,33 130,-3 100,-20 70,-3 70,33" transform="translate(0,820)"/>
+      <polygon points="100,50 130,33 130,-3 100,-20 70,-3 70,33" transform="translate(60,850)"/>
+    </g>
+
+    <!-- === GLITCH LINES === -->
+    <g opacity="0.06">
+      <line x1="0" y1="310" x2="1440" y2="310" stroke="#4A90D9" stroke-width="0.5"/>
+      <line x1="0" y1="311.5" x2="400" y2="311.5" stroke="#8B5CF6" stroke-width="0.8"/>
+      <line x1="0" y1="590" x2="1440" y2="590" stroke="#4A90D9" stroke-width="0.5"/>
+      <line x1="800" y1="591.5" x2="1440" y2="591.5" stroke="#10B981" stroke-width="0.8"/>
+    </g>
+
+    <!-- === TEXTO TECH === -->
+    <text x="1430" y="894" font-family="monospace" font-size="10" fill="#4A90D9" opacity="0.18" text-anchor="end" letter-spacing="2">T.O PLATAFORMA v2.0 // TEA TECH SYSTEM</text>
+    <text x="10" y="894" font-family="monospace" font-size="10" fill="#8B5CF6" opacity="0.18" letter-spacing="2">SYS://TERAPIA_OCUPACIONAL.CONNECT</text>
+  </svg>
+  <div class="lbox">
+    <div class="l-brand">
+      <div class="l-dot">T</div>
+      <div><div class="l-name">T.O Plataforma</div><div class="l-tag">TEA & Terapia Ocupacional</div></div>
+    </div>
+    <div class="l-title">Entrar</div>
+    <div class="l-sub">Acesse com seu e-mail e escolha o tipo de acesso.</div>
+    <div id="l-err" class="l-err">E-mail e senha s&#227;o obrigat&#243;rios.</div>
+    <div class="l-lbl">E-mail</div>
+    <input id="l-email" class="linp" type="email" placeholder="voce@exemplo.com"/>
+    <div class="l-lbl">Senha</div>
+    <input id="l-pw" class="linp" type="password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"/>
+    <div class="l-lbl" style="margin-bottom:8px">Tipo de acesso</div>
+    <div class="l-roles">
+      <button class="l-role active" id="role-f" onclick="selRole('family')">
+        <div class="l-rico">&#128106;</div><div class="l-rlbl">Fam&#237;lia</div><div class="l-rsub">Pai, m&#227;e, respons&#225;vel</div>
+      </button>
+      <button class="l-role" id="role-c" onclick="selRole('clinic')">
+        <div class="l-rico">&#127973;</div><div class="l-rlbl">Cl&#237;nica</div><div class="l-rsub">Terapeuta, equipe</div>
+      </button>
+    </div>
+    <button class="l-btn" id="l-btn" onclick="doLogin()">Entrar como fam&#237;lia</button>
+    <div class="l-ftr">&#169; 2025 T.O &#8212; Plataforma para fam&#237;lias e cl&#237;nicas</div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="app-shell" id="app">
+
+  <aside class="sidebar" id="sb">
+    <div class="sb-logo">
+      <div class="sb-dot">T</div>
+      <div class="sb-name">T.O Plataforma</div>
+    </div>
+    <button class="sb-toggle" id="sb-tgl" onclick="toggleSB()">&#9664;</button>
+
+    <!-- Familia nav -->
+    <div id="nav-f">
+      <div class="sb-sec">Menu principal</div>
+      <button class="nav-item active" onclick="nav('dashboard','nav-f',this)"><span class="nav-icon">&#127968;</span><span class="nav-lbl">In&#237;cio</span></button>
+      <button class="nav-item" onclick="nav('progresso','nav-f',this)"><span class="nav-icon">&#128200;</span><span class="nav-lbl">Progresso</span></button>
+      <button class="nav-item" onclick="nav('atividades','nav-f',this)"><span class="nav-icon">&#129513;</span><span class="nav-lbl">Atividades</span></button>
+      <button class="nav-item" onclick="nav('sessoes','nav-f',this)"><span class="nav-icon">&#128197;</span><span class="nav-lbl">Sess&#245;es</span></button>
+      <div class="sb-sec" style="margin-top:6px">Comunica&#231;&#227;o</div>
+      <button class="nav-item" onclick="nav('chat','nav-f',this)"><span class="nav-icon">&#128172;</span><span class="nav-lbl">Chat com cl&#237;nica</span><span class="nav-bdg">2</span></button>
+      <button class="nav-item" onclick="nav('videos','nav-f',this)"><span class="nav-icon">&#128218;</span><span class="nav-lbl">V&#237;deos e materiais</span></button>
+      <div class="sb-sec" style="margin-top:6px">Relat&#243;rios</div>
+      <button class="nav-item" onclick="nav('parent-bi','nav-f',this)"><span class="nav-icon">&#128202;</span><span class="nav-lbl">BI de evolu&#231;&#227;o</span></button>
+      <button class="nav-item" onclick="nav('crisis-form','nav-f',this)"><span class="nav-icon">&#9889;</span><span class="nav-lbl">Registrar momento</span></button>
+    </div>
+
+    <!-- Clinic nav -->
+    <div id="nav-c" class="hidden">
+      <div class="sb-sec">Menu principal</div>
+      <button class="nav-item active" onclick="nav('dashboard','nav-c',this)"><span class="nav-icon">&#127973;</span><span class="nav-lbl">Central</span></button>
+      <button class="nav-item" onclick="nav('agenda','nav-c',this)"><span class="nav-icon">&#128197;</span><span class="nav-lbl">Agenda</span></button>
+      <button class="nav-item" onclick="nav('pacientes','nav-c',this)"><span class="nav-icon">&#128101;</span><span class="nav-lbl">Pacientes</span></button>
+      <button class="nav-item" onclick="nav('crises','nav-c',this)"><span class="nav-icon">&#128680;</span><span class="nav-lbl">Crises</span><span class="nav-bdg">5</span></button>
+      <div class="sb-sec" style="margin-top:6px">Comunica&#231;&#227;o</div>
+      <button class="nav-item" onclick="nav('chat','nav-c',this)"><span class="nav-icon">&#128172;</span><span class="nav-lbl">Chat</span><span class="nav-bdg">3</span></button>
+      <button class="nav-item" onclick="nav('videos','nav-c',this)"><span class="nav-icon">&#128218;</span><span class="nav-lbl">Biblioteca</span></button>
+      <div class="sb-sec" style="margin-top:6px">Gest&#227;o</div>
+      <button class="nav-item" onclick="nav('clinic-bi','nav-c',this)"><span class="nav-icon">&#128202;</span><span class="nav-lbl">BI da cl&#237;nica</span></button>
+      <button class="nav-item" onclick="nav('crisis-form','nav-c',this)"><span class="nav-icon">&#9889;</span><span class="nav-lbl">Registrar crise</span></button>
+    </div>
+
+    <div class="sb-profile" onclick="toast('Perfil em breve &#128100;')">
+      <div class="p-av" id="pav">F</div>
+      <div class="p-info"><div class="p-name" id="pname">Fam&#237;lia Silva</div><div class="p-role" id="prole">Acesso fam&#237;lia</div></div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <div class="topbar">
+      <div class="tb-l">
+        <button class="tb-ico" id="mob-menu" onclick="toggleMob()" style="display:none">&#9776;</button>
+        <div>
+          <div class="tb-title" id="tb-title">In&#237;cio</div>
+          <div class="tb-sub" id="tb-sub">Bem-vindo(a) &#224; plataforma T.O</div>
+        </div>
+      </div>
+      <div class="tb-r">
+        <button class="tb-btn notif-dot hide-mob" onclick="toast('Notifica&#231;&#245;es em breve &#128276;')">&#128276; Notifica&#231;&#245;es</button>
+        <button class="tb-ico" onclick="toggleTheme()" id="tbtheme">&#127769;</button>
+        <button class="tb-btn bpill" onclick="logout()">Sair</button>
+      </div>
+    </div>
+
+    <div class="page-scroll">
+
+      <!-- DASHBOARD FAMILIA -->
+      <div id="v-dashboard-family" class="view show">
+        <div class="page-body">
+          <div>
+            <div class="ts">Ol&#225;, fam&#237;lia &#128075;</div>
+            <h1 style="margin-top:4px">Acompanhamento do(a) filho(a)</h1>
+            <div class="row mt2" style="flex-wrap:wrap;gap:7px">
+              <span class="chip">&#128153; Evolu&#231;&#227;o ativa</span>
+              <span class="chip">&#128197; Sess&#227;o hoje &#224;s 16h</span>
+              <span class="chip">&#128172; 2 mensagens novas</span>
+            </div>
+          </div>
+          <div class="g4">
+            <div class="kpi"><div class="kpi-ico">&#128200;</div><div class="kpi-val tcp">72%</div><div class="kpi-lbl">Progresso geral</div><div class="kpi-d up">&#8593; +5% este m&#234;s</div></div>
+            <div class="kpi"><div class="kpi-ico">&#128483;&#65039;</div><div class="kpi-val" style="color:var(--success)">+18%</div><div class="kpi-lbl">Comunica&#231;&#227;o</div><div class="kpi-d up">&#8593; vs. m&#234;s passado</div></div>
+            <div class="kpi"><div class="kpi-ico">&#129309;</div><div class="kpi-val" style="color:var(--purple)">+9%</div><div class="kpi-lbl">Autonomia</div><div class="kpi-d neu">&#8594; est&#225;vel</div></div>
+            <div class="kpi"><div class="kpi-ico">&#9989;</div><div class="kpi-val" style="color:var(--warning)">84%</div><div class="kpi-lbl">Rotina sensorial</div><div class="kpi-d up">&#8593; melhorando</div></div>
+          </div>
+          <div class="g2">
+            <div class="card">
+              <div class="rowb mb4"><div><div class="stitle">&#129513; Atividades de hoje</div><div class="ssub">Sugest&#245;es da cl&#237;nica para casa</div></div><button class="btn bo bsm" onclick="goV('crisis-form')">+ Registrar</button></div>
+              <div style="display:flex;flex-direction:column;gap:7px">
+                <div class="act"><div class="act-ico" style="background:var(--primary-soft)">&#129513;</div><div class="act-b"><div class="act-t">Rotina sensorial da manh&#227;</div><div class="act-d">10&#8211;15 min &#8226; Hoje</div></div><div style="display:flex;align-items:center;gap:5px"><span class="tag ts">recomendado</span><button class="btn bo bsm" onclick="markDone(this)">Feito</button></div></div>
+                <div class="act"><div class="act-ico" style="background:var(--warning-soft)">&#9917;</div><div class="act-b"><div class="act-t">Brincadeira de turnos</div><div class="act-d">15 min &#8226; Hoje</div></div><div style="display:flex;align-items:center;gap:5px"><span class="tag tp">foco</span><button class="btn bo bsm" onclick="markDone(this)">Feito</button></div></div>
+                <div class="act"><div class="act-ico" style="background:var(--purple-soft)">&#128218;</div><div class="act-b"><div class="act-t">Hist&#243;ria com figuras</div><div class="act-d">8 min &#8226; Amanh&#227;</div></div><div style="display:flex;align-items:center;gap:5px"><span class="tag tw">agendado</span><button class="btn bo bsm" onclick="markDone(this)">Feito</button></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="stitle mb4">&#128202; Evolu&#231;&#227;o por &#225;rea</div>
+              <div style="display:flex;flex-direction:column;gap:9px">
+                <div><div class="rowb mb2"><span class="ts fw7">Comunica&#231;&#227;o</span><span class="fw9 tcp">78%</span></div><div class="pt"><div class="pf" style="width:78%"></div></div></div>
+                <div><div class="rowb mb2"><span class="ts fw7">Autonomia</span><span class="fw9 tcs">61%</span></div><div class="pt"><div class="pf" style="width:61%;background:var(--success)"></div></div></div>
+                <div><div class="rowb mb2"><span class="ts fw7">Rotina sensorial</span><span class="fw9" style="color:var(--purple)">84%</span></div><div class="pt"><div class="pf" style="width:84%;background:var(--purple)"></div></div></div>
+                <div><div class="rowb mb2"><span class="ts fw7">Intera&#231;&#227;o social</span><span class="fw9 tcw">55%</span></div><div class="pt"><div class="pf" style="width:55%;background:var(--warning)"></div></div></div>
+              </div>
+              <button class="btn bp bw mt4" onclick="goV('parent-bi')">Ver BI completo &#8594;</button>
+            </div>
+          </div>
+          <div class="g2">
+            <div class="card">
+              <div class="stitle mb3">&#128197; Pr&#243;xima sess&#227;o</div>
+              <div class="al alp mb3"><span style="font-size:18px">&#127973;</span><div><div class="fw9">Hoje, 16:00 &#8212; Sess&#227;o T.O</div><div class="mt1 ts">Dra. Ana &#8226; 45 minutos &#8226; presencial</div></div></div>
+              <button class="btn bp bw" onclick="goV('chat')">&#128172; Falar com a cl&#237;nica</button>
+            </div>
+            <div class="card">
+              <div class="rowb mb3"><div class="stitle">&#128218; Conte&#250;dos recentes</div><button class="btn bg bsm" onclick="goV('videos')">Ver todos &#8594;</button></div>
+              <div style="display:flex;flex-direction:column;gap:7px">
+                <div class="act" style="cursor:pointer" onclick="goV('videos')"><div class="act-ico" style="background:var(--primary-soft);font-size:14px">&#9654;&#65039;</div><div class="act-b"><div class="act-t">Como preparar a crian&#231;a para a sess&#227;o</div><div class="act-d">2 min &#8226; checklist</div></div></div>
+                <div class="act" style="cursor:pointer" onclick="goV('videos')"><div class="act-ico" style="background:var(--danger-soft);font-size:14px">&#9654;&#65039;</div><div class="act-b"><div class="act-t">Estrat&#233;gias para crises em casa</div><div class="act-d">3 min &#8226; guia pr&#225;tico</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD CLINICA -->
+      <div id="v-dashboard-clinic" class="view">
+        <div class="page-body">
+          <div>
+            <div class="ts">Ol&#225;, equipe &#127973;</div>
+            <h1 style="margin-top:4px">Central de atendimento</h1>
+            <div class="row mt2" style="flex-wrap:wrap;gap:7px">
+              <span class="chip">&#127922; Plant&#227;o ativo</span>
+              <span class="chip">6 profissionais online</span>
+              <span class="chip">&#8987; Resposta: 3 min</span>
+              <span class="chip" style="color:var(--danger);border-color:rgba(239,68,68,.3)">&#128680; 5 crises abertas</span>
+            </div>
+          </div>
+          <div class="g4">
+            <div class="kpi"><div class="kpi-ico">&#128101;</div><div class="kpi-val tcp">128</div><div class="kpi-lbl">Pacientes ativos</div><div class="kpi-d up">&#8593; +12 no trimestre</div></div>
+            <div class="kpi"><div class="kpi-ico">&#9989;</div><div class="kpi-val tcs">93%</div><div class="kpi-lbl">Taxa de presen&#231;a</div><div class="kpi-d up">&#8593; +2% vs m&#234;s ant.</div></div>
+            <div class="kpi"><div class="kpi-ico">&#128680;</div><div class="kpi-val tcd">5</div><div class="kpi-lbl">Crises abertas</div><div class="kpi-d dn">&#8593; 2 novas hoje</div></div>
+            <div class="kpi"><div class="kpi-ico">&#8987;</div><div class="kpi-val" style="color:var(--purple)">3m12s</div><div class="kpi-lbl">Resposta m&#233;dia</div><div class="kpi-d up">&#8595; melhorando</div></div>
+          </div>
+          <div class="g2">
+            <div class="card">
+              <div class="stitle mb4">&#128680; Crises em andamento</div>
+              <div class="li"><div class="li-dot" style="background:var(--danger)"></div><div class="li-b"><div class="li-t">Casos cr&#237;ticos &#8212; Grau 3</div><div class="li-d">2 pacientes &#8226; resposta m&#233;dia 3 min</div></div><span class="tag td">urgente</span></div>
+              <div class="li"><div class="li-dot" style="background:var(--warning)"></div><div class="li-b"><div class="li-t">Alto risco &#8212; Grau 2</div><div class="li-d">3 pacientes &#8226; monitoramento ativo</div></div><span class="tag tw">aten&#231;&#227;o</span></div>
+              <div class="li"><div class="li-dot" style="background:var(--success)"></div><div class="li-b"><div class="li-t">Leves &#8212; Grau 1 resolvidos</div><div class="li-d">8 registros hoje</div></div><span class="tag ts">resolvido</span></div>
+              <button class="btn bd bw mt3" onclick="goV('crisis-form')">&#9889; Registrar nova crise</button>
+            </div>
+            <div class="card">
+              <div class="stitle mb4">&#9889; A&#231;&#245;es r&#225;pidas</div>
+              <div style="display:flex;flex-direction:column;gap:7px">
+                <button class="act" style="cursor:pointer;border:none;font-family:inherit;text-align:left;width:100%" onclick="goV('crisis-form')"><div class="act-ico" style="background:var(--primary-soft)">&#9889;</div><div class="act-b"><div class="act-t">Nova crise</div><div class="act-d">Abrir protocolo em segundos</div></div></button>
+                <button class="act" style="cursor:pointer;border:none;font-family:inherit;text-align:left;width:100%" onclick="goV('chat')"><div class="act-ico" style="background:var(--success-soft)">&#128172;</div><div class="act-b"><div class="act-t">Chat com fam&#237;lia</div><div class="act-d">3 mensagens aguardando</div></div><span class="tag td" style="flex-shrink:0">3</span></button>
+                <button class="act" style="cursor:pointer;border:none;font-family:inherit;text-align:left;width:100%" onclick="goV('videos')"><div class="act-ico" style="background:var(--warning-soft)">&#128218;</div><div class="act-b"><div class="act-t">Biblioteca de v&#237;deos</div><div class="act-d">Materiais para equipe</div></div></button>
+                <button class="act" style="cursor:pointer;border:none;font-family:inherit;text-align:left;width:100%" onclick="goV('clinic-bi')"><div class="act-ico" style="background:var(--purple-soft)">&#128202;</div><div class="act-b"><div class="act-t">BI completo</div><div class="act-d">Indicadores e relat&#243;rios</div></div></button>
+              </div>
+            </div>
+          </div>
+          <div class="g2">
+            <div class="card">
+              <div class="rowb mb4"><div><div class="stitle">&#128197; Agenda de hoje</div><div class="ssub">42 atendimentos previstos</div></div><button class="btn bo bsm" onclick="toast('Agenda completa em breve &#128197;')">Abrir agenda</button></div>
+              <div class="li"><div class="li-dot" style="background:var(--primary)"></div><div class="li-b"><div class="li-t">37 sess&#245;es de rotina</div><div class="li-d">Distribu&#237;das entre a equipe</div></div></div>
+              <div class="li"><div class="li-dot" style="background:var(--warning)"></div><div class="li-b"><div class="li-t">5 avalia&#231;&#245;es e reavaila&#231;&#245;es</div><div class="li-d">3 reavalia&#231;&#245;es de risco inclu&#237;das</div></div></div>
+              <div class="li"><div class="li-dot" style="background:var(--success)"></div><div class="li-b"><div class="li-t">8 relat&#243;rios pendentes</div><div class="li-d">Para envio &#224;s fam&#237;lias &#8226; at&#233; 18h</div></div></div>
+            </div>
+            <div class="card">
+              <div class="rowb mb4"><div><div class="stitle">&#128202; BI resumido</div><div class="ssub">Indicadores do m&#234;s</div></div><button class="btn bo bsm" onclick="goV('clinic-bi')">Ver completo &#8594;</button></div>
+              <div class="bc">
+                <div class="bcc"><div class="bar" style="height:44px"></div><div class="blbl">Jan</div></div>
+                <div class="bcc"><div class="bar" style="height:50px"></div><div class="blbl">Fev</div></div>
+                <div class="bcc"><div class="bar" style="height:56px"></div><div class="blbl">Mar</div></div>
+                <div class="bcc"><div class="bar" style="height:62px"></div><div class="blbl">Abr</div></div>
+                <div class="bcc"><div class="bar" style="height:70px"></div><div class="blbl">Mai</div></div>
+                <div class="bcc"><div class="bar" style="height:86px;opacity:1;background:var(--primary-d)"></div><div class="blbl">Jun</div></div>
+              </div>
+              <div class="row mt3" style="gap:8px;flex-wrap:wrap"><span class="tag ts">&#8593; 11% evolu&#231;&#227;o</span><span class="tag tp">93% presen&#231;a</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESSO -->
+      <div id="v-progresso" class="view">
+        <div class="page-body" style="max-width:860px">
+          <div><h1>Progresso</h1><div class="ts mt1">Evolu&#231;&#227;o detalhada</div></div>
+          <div class="g3">
+            <div class="card" style="display:flex;align-items:center;gap:12px"><div class="ring"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--border)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="var(--primary)" stroke-width="9" stroke-dasharray="214" stroke-dashoffset="58" stroke-linecap="round"/></svg><div class="ring-v"><div class="ring-p">73%</div><div class="ring-s">geral</div></div></div><div><div class="stitle">Geral</div><div class="ts mt1">M&#233;dia de todas as &#225;reas</div><span class="tag ts mt2" style="display:inline-flex">&#8593; 11%</span></div></div>
+            <div class="card" style="display:flex;align-items:center;gap:12px"><div class="ring"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--border)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="var(--success)" stroke-width="9" stroke-dasharray="214" stroke-dashoffset="47" stroke-linecap="round"/></svg><div class="ring-v"><div class="ring-p">78%</div><div class="ring-s">comun.</div></div></div><div><div class="stitle">Comunica&#231;&#227;o</div><div class="ts mt1">Linguagem e express&#227;o</div><span class="tag ts mt2" style="display:inline-flex">&#8593; 18%</span></div></div>
+            <div class="card" style="display:flex;align-items:center;gap:12px"><div class="ring"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--border)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="var(--purple)" stroke-width="9" stroke-dasharray="214" stroke-dashoffset="86" stroke-linecap="round"/></svg><div class="ring-v"><div class="ring-p">60%</div><div class="ring-s">autono.</div></div></div><div><div class="stitle">Autonomia</div><div class="ts mt1">Independ&#234;ncia</div><span class="tag tp mt2" style="display:inline-flex">&#8593; 9%</span></div></div>
+          </div>
+          <div class="card"><div class="stitle mb4">Hist&#243;rico de sess&#245;es</div>
+            <div class="li"><div class="li-dot" style="background:var(--success)"></div><div class="li-b"><div class="li-t">Sess&#227;o T.O &#8212; 20/06</div><div class="li-d">Comunica&#231;&#227;o verbal &#8226; 45 min &#8226; Dra. Ana</div></div><span class="tag ts">conclu&#237;da</span></div>
+            <div class="li"><div class="li-dot" style="background:var(--success)"></div><div class="li-b"><div class="li-t">Sess&#227;o T.O &#8212; 13/06</div><div class="li-d">Rotina sensorial &#8226; 45 min</div></div><span class="tag ts">conclu&#237;da</span></div>
+            <div class="li"><div class="li-dot" style="background:var(--primary)"></div><div class="li-b"><div class="li-t">Hoje, 16h &#8212; Sess&#227;o T.O</div><div class="li-d">Pr&#243;xima sess&#227;o</div></div><span class="tag tp">agendada</span></div>
+          </div>
+          <button class="btn bp" onclick="goV('parent-bi')">Ver BI completo &#8594;</button>
+        </div>
+      </div>
+
+      <!-- ATIVIDADES -->
+      <div id="v-atividades" class="view">
+        <div class="page-body" style="max-width:760px">
+          <div class="rowb"><div><h1>Atividades</h1><div class="ts mt1">Sugest&#245;es da cl&#237;nica para esta semana</div></div><button class="btn bp" onclick="goV('crisis-form')">+ Registrar momento</button></div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div class="act"><div class="act-ico" style="background:var(--primary-soft)">&#129513;</div><div class="act-b"><div class="act-t">Rotina sensorial da manh&#227;</div><div class="act-d">10&#8211;15 min &#8226; Hoje</div></div><div style="display:flex;gap:6px"><span class="tag ts">recomendado</span><button class="btn bo bsm" onclick="markDone(this)">Feito</button></div></div>
+            <div class="act"><div class="act-ico" style="background:var(--warning-soft)">&#9917;</div><div class="act-b"><div class="act-t">Brincadeira de turnos com bola</div><div class="act-d">15 min &#8226; Hoje</div></div><div style="display:flex;gap:6px"><span class="tag tp">foco</span><button class="btn bo bsm" onclick="markDone(this)">Feito</button></div></div>
+            <div class="act"><div class="act-ico" style="background:var(--purple-soft)">&#128218;</div><div class="act-b"><div class="act-t">Hist&#243;ria com figuras</div><div class="act-d">8 min &#8226; Amanh&#227;</div></div><div style="display:flex;gap:6px"><span class="tag tw">agendado</span><button class="btn bo bsm" onclick="markDone(this)">Feito</button></div></div>
+            <div class="act"><div class="act-ico" style="background:var(--success-soft)">&#127912;</div><div class="act-b"><div class="act-t">Atividade de integra&#231;&#227;o sensorial</div><div class="act-d">20 min &#8226; Quinta-feira</div></div><div style="display:flex;gap:6px"><span class="tag tw">agendado</span><button class="btn bo bsm" onclick="markDone(this)">Feito</button></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SESSOES -->
+      <div id="v-sessoes" class="view">
+        <div class="page-body" style="max-width:760px">
+          <div><h1>Sess&#245;es</h1><div class="ts mt1">Agenda e hist&#243;rico de atendimentos</div></div>
+          <div class="al alp"><span style="font-size:18px">&#128197;</span><div><div class="fw9">Pr&#243;xima sess&#227;o: Hoje &#224;s 16h</div><div class="mt1 ts">Sess&#227;o T.O &#8226; Dra. Ana &#8226; 45 min &#8226; presencial</div></div><button class="btn bp bsm" style="margin-left:auto;flex-shrink:0" onclick="goV('chat')">&#128172; Chat</button></div>
+          <div class="card"><div class="stitle mb4">Hist&#243;rico</div>
+            <div class="li"><div class="li-dot" style="background:var(--success)"></div><div class="li-b"><div class="li-t">20/06 &#8212; Sess&#227;o T.O &#8226; 45 min</div><div class="li-d">Foco: comunica&#231;&#227;o verbal &#8226; Dra. Ana</div></div><span class="tag ts">conclu&#237;da</span></div>
+            <div class="li"><div class="li-dot" style="background:var(--success)"></div><div class="li-b"><div class="li-t">13/06 &#8212; Sess&#227;o T.O &#8226; 45 min</div><div class="li-d">Foco: rotina sensorial</div></div><span class="tag ts">conclu&#237;da</span></div>
+            <div class="li"><div class="li-dot" style="background:var(--success)"></div><div class="li-b"><div class="li-t">06/06 &#8212; Avalia&#231;&#227;o mensal</div><div class="li-d">Reavalia&#231;&#227;o de metas e evolu&#231;&#227;o</div></div><span class="tag ts">conclu&#237;da</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AGENDA -->
+      <div id="v-agenda" class="view">
+        <div class="page-body">
+          <div class="rowb"><div><h1>Agenda</h1><div class="ts mt1">42 atendimentos hoje</div></div><button class="btn bp" onclick="goV('crisis-form')">+ Registrar crise</button></div>
+          <div class="g4">
+            <div class="kpi"><div class="kpi-ico">&#128197;</div><div class="kpi-val tcp">42</div><div class="kpi-lbl">Sess&#245;es hoje</div></div>
+            <div class="kpi"><div class="kpi-ico">&#128300;</div><div class="kpi-val tcw">5</div><div class="kpi-lbl">Avalia&#231;&#245;es</div></div>
+            <div class="kpi"><div class="kpi-ico">&#128203;</div><div class="kpi-val tcd">8</div><div class="kpi-lbl">Relat&#243;rios pendentes</div></div>
+            <div class="kpi"><div class="kpi-ico">&#9989;</div><div class="kpi-val tcs">29</div><div class="kpi-lbl">Conclu&#237;das</div></div>
+          </div>
+          <div class="card"><div class="stitle mb4">Sess&#245;es do dia</div>
+            <div class="li"><div class="li-dot" style="background:var(--success)"></div><div class="li-b"><div class="li-t">08:00 &#8212; Lucas M. &#8226; Rotina sensorial</div><div class="li-d">Dra. Ana &#8226; 45 min</div></div><span class="tag ts">conclu&#237;da</span></div>
+            <div class="li"><div class="li-dot" style="background:var(--success)"></div><div class="li-b"><div class="li-t">09:00 &#8212; Sofia K. &#8226; Comunica&#231;&#227;o</div><div class="li-d">Dr. Pedro &#8226; 45 min</div></div><span class="tag ts">conclu&#237;da</span></div>
+            <div class="li"><div class="li-dot" style="background:var(--primary)"></div><div class="li-b"><div class="li-t">16:00 &#8212; Fam&#237;lia Silva &#8226; Sess&#227;o T.O</div><div class="li-d">Dra. Ana &#8226; 45 min</div></div><span class="tag tp">pr&#243;xima</span></div>
+            <div class="li"><div class="li-dot" style="background:var(--warning)"></div><div class="li-b"><div class="li-t">17:00 &#8212; Reavalia&#231;&#227;o de risco</div><div class="li-d">3 pacientes &#8226; revis&#227;o de protocolos</div></div><span class="tag tw">agendada</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PACIENTES -->
+      <div id="v-pacientes" class="view">
+        <div class="page-body">
+          <div><h1>Pacientes</h1><div class="ts mt1">128 pacientes ativos na carteira</div></div>
+          <div class="g3">
+            <div class="kpi"><div class="kpi-ico">&#128101;</div><div class="kpi-val tcp">128</div><div class="kpi-lbl">Ativos</div><div class="kpi-d up">&#8593; +12 no trimestre</div></div>
+            <div class="kpi"><div class="kpi-ico">&#128202;</div><div class="kpi-val tcs">73%</div><div class="kpi-lbl">Evolu&#231;&#227;o m&#233;dia</div><div class="kpi-d up">&#8593; +11% este m&#234;s</div></div>
+            <div class="kpi"><div class="kpi-ico">&#128680;</div><div class="kpi-val tcd">3</div><div class="kpi-lbl">Alto risco</div><div class="kpi-d neu">&#8594; em monitoramento</div></div>
+          </div>
+          <div class="card"><div class="stitle mb4">Pacientes em destaque</div>
+            <div class="li"><div class="li-dot" style="background:var(--success)"></div><div class="li-b"><div class="li-t">Lucas M., 7 anos</div><div class="li-d">Evolu&#231;&#227;o: +22% comunica&#231;&#227;o &#8226; Pr&#243;x. sess&#227;o: hoje 16h</div></div><span class="tag ts">alta evolu&#231;&#227;o</span></div>
+            <div class="li"><div class="li-dot" style="background:var(--warning)"></div><div class="li-b"><div class="li-t">Sofia K., 5 anos</div><div class="li-d">Reavalia&#231;&#227;o pendente &#8226; alto risco</div></div><span class="tag td">aten&#231;&#227;o</span></div>
+            <div class="li"><div class="li-dot" style="background:var(--primary)"></div><div class="li-b"><div class="li-t">Gabriel T., 9 anos</div><div class="li-d">Est&#225;vel &#8226; manuten&#231;&#227;o</div></div><span class="tag tp">est&#225;vel</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRISES -->
+      <div id="v-crises" class="view">
+        <div class="page-body" style="max-width:860px">
+          <div class="rowb"><div><h1>Crises</h1><div class="ts mt1">Central de resposta r&#225;pida</div></div><button class="btn bd" onclick="goV('crisis-form')">&#9889; Registrar nova crise</button></div>
+          <div class="g3">
+            <div class="kpi"><div class="kpi-ico">&#128680;</div><div class="kpi-val tcd">2</div><div class="kpi-lbl">Grau 3 &#8212; Graves</div></div>
+            <div class="kpi"><div class="kpi-ico">&#9888;&#65039;</div><div class="kpi-val tcw">3</div><div class="kpi-lbl">Grau 2 &#8212; Moderadas</div></div>
+            <div class="kpi"><div class="kpi-ico">&#9989;</div><div class="kpi-val tcs">8</div><div class="kpi-lbl">Grau 1 &#8212; Resolvidas hoje</div></div>
+          </div>
+          <div class="card"><div class="stitle mb4">Crises abertas</div>
+            <div class="li"><div class="li-dot" style="background:var(--danger)"></div><div class="li-b"><div class="li-t">&#128680; Sofia K. &#8212; Grau 3 &#8226; h&#225; 12 min</div><div class="li-d">Crise grave em casa. Equipe acionada.</div></div><button class="btn bd bsm" onclick="toast('Equipe notificada! &#128680;')">Atender</button></div>
+            <div class="li"><div class="li-dot" style="background:var(--danger)"></div><div class="li-b"><div class="li-t">&#128680; Gabriel T. &#8212; Grau 3 &#8226; h&#225; 34 min</div><div class="li-d">Situa&#231;&#227;o grave na escola.</div></div><button class="btn bd bsm" onclick="toast('Equipe notificada! &#128680;')">Atender</button></div>
+            <div class="li"><div class="li-dot" style="background:var(--warning)"></div><div class="li-b"><div class="li-t">&#9888;&#65039; Lucas M. &#8212; Grau 2 &#8226; h&#225; 1h</div><div class="li-d">Monitoramento ativo.</div></div><button class="btn bo bsm" onclick="toast('Monitorando... &#128065;&#65039;')">Monitorar</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT -->
+      <div id="v-chat" class="view" style="height:calc(100vh - 60px)">
+        <div class="chat-wrap">
+          <div class="chat-msgs" id="cmsg">
+            <div class="cr"><div class="cav">TO</div><div><div class="bubble ot">Ol&#225;! &#128075; Equipe T.O aqui. Como posso ajudar hoje?</div><div class="cts">09:12</div></div></div>
+            <div class="cr"><div class="cav">TO</div><div><div class="bubble ot">A pr&#243;xima sess&#227;o est&#225; confirmada para hoje &#224;s 16h. Alguma atualiza&#231;&#227;o?</div><div class="cts">09:13</div></div></div>
+          </div>
+          <div class="chat-bar">
+            <input class="inp f1" id="cinput" placeholder="Escreva sua mensagem&#8230;" onkeydown="if(event.key==='Enter')sendMsg()" style="margin:0"/>
+            <button class="btn bp" onclick="sendMsg()">Enviar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRISIS FORM -->
+      <div id="v-crisis-form" class="view">
+        <div class="page-body" style="max-width:640px">
+          <div class="card">
+            <h2 class="mb3">&#9889; Registrar crise / momento</h2>
+            <div class="ts mb4">Descreva o que aconteceu para que a equipe oriente com precis&#227;o.</div>
+            <div id="cr-ok" class="al als hidden mb4">&#9989; Registro enviado! A equipe analisar&#225; e entrar&#225; em contato em breve.</div>
+            <div class="fld mb4">
+              <div class="lbl">N&#237;vel de severidade</div>
+              <div class="row" style="flex-wrap:wrap;gap:7px">
+                <button class="sv sv1" id="sv1" onclick="setSev(1)">&#128522; Grau 1 &#8212; Leve</button>
+                <button class="sv" id="sv2" onclick="setSev(2)">&#128552; Grau 2 &#8212; Moderado</button>
+                <button class="sv" id="sv3" onclick="setSev(3)">&#128680; Grau 3 &#8212; Grave</button>
+              </div>
+            </div>
+            <div id="si1" class="al als mb4"><span>&#128522;</span><span>Situa&#231;&#227;o manejo em casa. Siga as orienta&#231;&#245;es da cl&#237;nica.</span></div>
+            <div id="si2" class="al alw mb4 hidden"><span>&#128552;</span><span>Moderado &#8212; registre os detalhes para an&#225;lise imediata.</span></div>
+            <div id="si3" class="al ald mb4 hidden"><span>&#128680;</span><span>Grave. Ligue <strong>192 (SAMU)</strong> se necess&#225;rio!</span></div>
+            <div class="fld mb3"><label class="lbl">O que aconteceu</label><textarea class="inp" id="cr-txt" placeholder="Dura&#231;&#227;o, gatilhos, comportamentos&#8230;"></textarea></div>
+            <div class="g2 mb3">
+              <div class="fld"><label class="lbl">Hor&#225;rio</label><input class="inp" id="cr-time" type="time"/></div>
+              <div class="fld"><label class="lbl">Local</label><select class="inp" id="cr-local" style="cursor:pointer"><option value="">Selecione&#8230;</option><option>Em casa</option><option>Na escola</option><option>Em local p&#250;blico</option><option>Na cl&#237;nica</option><option>Outro</option></select></div>
+            </div>
+            <button class="btn bp bw" style="padding:12px;font-size:14px" onclick="submitCrisis()">Enviar registro</button>
+            <div class="tm center mt3">Conte&#250;do educacional. N&#227;o substitui avalia&#231;&#227;o profissional. Emerg&#234;ncia: 192.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIDEOS -->
+      <div id="v-videos" class="view">
+        <div class="page-body">
+          <div><h1>&#128218; Biblioteca de v&#237;deos</h1><div class="ts mt1">T&#233;cnicas por grau &#8226; materiais para fam&#237;lia e equipe</div></div>
+          <div class="tabs"><button class="tab active" id="vt-all" onclick="fv('all')">Todos</button><button class="tab" id="vt-1" onclick="fv('1')">Grau 1</button><button class="tab" id="vt-2" onclick="fv('2')">Grau 2</button><button class="tab" id="vt-3" onclick="fv('3')">Grau 3</button></div>
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div class="card vi" data-g="1"><div style="display:flex;align-items:center;gap:13px"><div style="width:52px;height:52px;border-radius:11px;background:var(--success-soft);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">&#129368;</div><div class="f1"><div class="rowb"><div><div class="stitle">T&#233;cnicas de regula&#231;&#227;o &#8212; Grau 1</div><div class="ts mt1">Respira&#231;&#227;o, ambiente calmo, rotina. 4 min.</div></div><span class="tag ts">Grau 1</span></div><div class="row mt3" style="gap:7px"><button class="btn bp bsm" onclick="openVid('https://www.youtube.com/results?search_query=regulacao+sensorial+autismo')">&#9654; Assistir</button><button class="btn bo bsm" onclick="toast('PDF baixado! &#128196;')">&#8595; PDF</button></div></div></div></div>
+            <div class="card vi" data-g="1"><div style="display:flex;align-items:center;gap:13px"><div style="width:52px;height:52px;border-radius:11px;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">&#127968;</div><div class="f1"><div class="rowb"><div><div class="stitle">Como preparar o ambiente em casa</div><div class="ts mt1">Dicas para rotina dom&#233;stica. 3 min.</div></div><span class="tag ts">Grau 1</span></div><div class="row mt3" style="gap:7px"><button class="btn bp bsm" onclick="openVid('https://www.youtube.com/results?search_query=ambiente+autismo+casa')">&#9654; Assistir</button><button class="btn bo bsm" onclick="toast('PDF baixado! &#128196;')">&#8595; PDF</button></div></div></div></div>
+            <div class="card vi" data-g="2"><div style="display:flex;align-items:center;gap:13px"><div style="width:52px;height:52px;border-radius:11px;background:var(--warning-soft);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">&#128737;&#65039;</div><div class="f1"><div class="rowb"><div><div class="stitle">Manejo de crise moderada &#8212; Grau 2</div><div class="ts mt1">Estrat&#233;gias para conter sem escalada. 6 min.</div></div><span class="tag tw">Grau 2</span></div><div class="row mt3" style="gap:7px"><button class="btn bp bsm" onclick="openVid('https://www.youtube.com/results?search_query=crise+autismo+tecnicas')">&#9654; Assistir</button><button class="btn bo bsm" onclick="toast('PDF baixado! &#128196;')">&#8595; PDF</button></div></div></div></div>
+            <div class="card vi" data-g="3"><div style="display:flex;align-items:center;gap:13px"><div style="width:52px;height:52px;border-radius:11px;background:var(--danger-soft);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">&#128680;</div><div class="f1"><div class="rowb"><div><div class="stitle">Protocolo de crise grave &#8212; Grau 3</div><div class="ts mt1">Quando e como acionar emerg&#234;ncia. 8 min.</div></div><span class="tag td">Grau 3</span></div><div class="al ald mt3" style="padding:7px 11px;font-size:11px">&#128680; Emerg&#234;ncia: 192 (SAMU) ou 190 (Bombeiros)</div><div class="row mt2" style="gap:7px"><button class="btn bd bsm" onclick="openVid('https://www.youtube.com/results?search_query=autismo+crise+grave+emergencia')">&#9654; Assistir</button><button class="btn bo bsm" onclick="toast('PDF baixado! &#128196;')">&#8595; PDF</button></div></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BI FAMILIA -->
+      <div id="v-parent-bi" class="view">
+        <div class="page-body">
+          <div><h1>&#128202; BI de Evolu&#231;&#227;o &#8212; Fam&#237;lia</h1><div class="ts mt1">Vis&#227;o dos &#250;ltimos 6 meses de acompanhamento.</div></div>
+          <div class="g3">
+            <div class="card" style="display:flex;align-items:center;gap:12px"><div class="ring"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--border)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="var(--primary)" stroke-width="9" stroke-dasharray="214" stroke-dashoffset="58" stroke-linecap="round"/></svg><div class="ring-v"><div class="ring-p">73%</div><div class="ring-s">geral</div></div></div><div><div class="stitle">Geral</div><span class="tag ts mt2" style="display:inline-flex">&#8593; 11%</span></div></div>
+            <div class="card" style="display:flex;align-items:center;gap:12px"><div class="ring"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--border)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="var(--success)" stroke-width="9" stroke-dasharray="214" stroke-dashoffset="47" stroke-linecap="round"/></svg><div class="ring-v"><div class="ring-p">78%</div><div class="ring-s">comun.</div></div></div><div><div class="stitle">Comunica&#231;&#227;o</div><span class="tag ts mt2" style="display:inline-flex">&#8593; 18%</span></div></div>
+            <div class="card" style="display:flex;align-items:center;gap:12px"><div class="ring"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--border)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="var(--purple)" stroke-width="9" stroke-dasharray="214" stroke-dashoffset="86" stroke-linecap="round"/></svg><div class="ring-v"><div class="ring-p">60%</div><div class="ring-s">autono.</div></div></div><div><div class="stitle">Autonomia</div><span class="tag tp mt2" style="display:inline-flex">&#8593; 9%</span></div></div>
+          </div>
+          <div class="card"><div class="rowb mb4"><div class="stitle">Progresso mensal</div><span class="tag tp">Comunica&#231;&#227;o</span></div><div class="bc"><div class="bcc"><div class="bar" style="height:40px"></div><div class="blbl">Jan</div></div><div class="bcc"><div class="bar" style="height:48px"></div><div class="blbl">Fev</div></div><div class="bcc"><div class="bar" style="height:54px"></div><div class="blbl">Mar</div></div><div class="bcc"><div class="bar" style="height:60px"></div><div class="blbl">Abr</div></div><div class="bcc"><div class="bar" style="height:68px"></div><div class="blbl">Mai</div></div><div class="bcc"><div class="bar" style="height:84px;opacity:1;background:var(--primary-d)"></div><div class="blbl">Jun</div></div></div></div>
+          <div class="card"><div class="stitle mb4">Hist&#243;rico de sess&#245;es</div>
+            <div class="li"><div class="li-dot" style="background:var(--success)"></div><div class="li-b"><div class="li-t">Sess&#227;o T.O &#8212; 20/06</div><div class="li-d">Comunica&#231;&#227;o verbal &#8226; 45 min &#8226; Dra. Ana</div></div><span class="tag ts">conclu&#237;da</span></div>
+            <div class="li"><div class="li-dot" style="background:var(--success)"></div><div class="li-b"><div class="li-t">Sess&#227;o T.O &#8212; 13/06</div><div class="li-d">Rotina sensorial &#8226; 45 min</div></div><span class="tag ts">conclu&#237;da</span></div>
+            <div class="li"><div class="li-dot" style="background:var(--primary)"></div><div class="li-b"><div class="li-t">Hoje, 16h &#8212; Sess&#227;o T.O</div><div class="li-d">Pr&#243;xima sess&#227;o</div></div><span class="tag tp">agendada</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BI CLINICA -->
+      <div id="v-clinic-bi" class="view">
+        <div class="page-body">
+          <div><h1>&#128202; BI da Cl&#237;nica</h1><div class="ts mt1">Indicadores para gest&#227;o e acompanhamento.</div></div>
+          <div class="g4">
+            <div class="kpi"><div class="kpi-ico">&#128101;</div><div class="kpi-val tcp">128</div><div class="kpi-lbl">Pacientes ativos</div><div class="kpi-d up">&#8593; +12 no trimestre</div></div>
+            <div class="kpi"><div class="kpi-ico">&#9989;</div><div class="kpi-val tcs">93%</div><div class="kpi-lbl">Taxa de presen&#231;a</div><div class="kpi-d up">&#8593; +2% vs m&#234;s ant.</div></div>
+            <div class="kpi"><div class="kpi-ico">&#8987;</div><div class="kpi-val" style="color:var(--purple)">3m12s</div><div class="kpi-lbl">Resposta m&#233;dia</div><div class="kpi-d up">&#8595; melhorando</div></div>
+            <div class="kpi"><div class="kpi-ico">&#128200;</div><div class="kpi-val tcw">+11%</div><div class="kpi-lbl">Evolu&#231;&#227;o m&#233;dia</div><div class="kpi-d up">&#8593; este m&#234;s</div></div>
+          </div>
+          <div class="g2">
+            <div class="card"><div class="stitle mb3">Crescimento de pacientes</div><div class="bc"><div class="bcc"><div class="bar" style="height:48px;background:var(--purple)"></div><div class="blbl">Jan</div></div><div class="bcc"><div class="bar" style="height:56px;background:var(--purple)"></div><div class="blbl">Fev</div></div><div class="bcc"><div class="bar" style="height:62px;background:var(--purple)"></div><div class="blbl">Mar</div></div><div class="bcc"><div class="bar" style="height:70px;background:var(--purple)"></div><div class="blbl">Abr</div></div><div class="bcc"><div class="bar" style="height:78px;background:var(--purple)"></div><div class="blbl">Mai</div></div><div class="bcc"><div class="bar" style="height:94px;opacity:1;background:var(--primary-d)"></div><div class="blbl">Jun</div></div></div></div>
+            <div class="card"><div class="stitle mb3">Crises por grau</div><div style="display:flex;flex-direction:column;gap:9px"><div class="rowb mb1"><span class="tag ts">Grau 1</span><span class="fw9">64%</span></div><div class="pt"><div class="pf" style="width:64%;background:var(--success)"></div></div><div class="rowb mb1 mt2"><span class="tag tw">Grau 2</span><span class="fw9">29%</span></div><div class="pt"><div class="pf" style="width:29%;background:var(--warning)"></div></div><div class="rowb mb1 mt2"><span class="tag td">Grau 3</span><span class="fw9">7%</span></div><div class="pt"><div class="pf" style="width:7%;background:var(--danger)"></div></div></div></div>
+          </div>
+          <div class="card"><div class="stitle mb4">Evolu&#231;&#227;o m&#233;dia por &#225;rea</div>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div class="rowb"><div class="row" style="gap:7px"><span>&#128483;&#65039;</span><span class="fw7">Comunica&#231;&#227;o</span></div><div class="row" style="gap:9px"><div class="pt" style="width:130px"><div class="pf" style="width:76%"></div></div><span class="fw9 tcp">76%</span></div></div>
+              <hr class="hr">
+              <div class="rowb mt1"><div class="row" style="gap:7px"><span>&#129309;</span><span class="fw7">Intera&#231;&#227;o social</span></div><div class="row" style="gap:9px"><div class="pt" style="width:130px"><div class="pf" style="width:61%;background:var(--success)"></div></div><span class="fw9 tcs">61%</span></div></div>
+              <hr class="hr">
+              <div class="rowb mt1"><div class="row" style="gap:7px"><span>&#127939;</span><span class="fw7">Autonomia</span></div><div class="row" style="gap:9px"><div class="pt" style="width:130px"><div class="pf" style="width:58%;background:var(--purple)"></div></div><span class="fw9" style="color:var(--purple)">58%</span></div></div>
+              <hr class="hr">
+              <div class="rowb mt1"><div class="row" style="gap:7px"><span>&#129513;</span><span class="fw7">Integra&#231;&#227;o sensorial</span></div><div class="row" style="gap:9px"><div class="pt" style="width:130px"><div class="pf" style="width:82%;background:var(--warning)"></div></div><span class="fw9 tcw">82%</span></div></div>
+            </div>
+          </div>
+          <div class="card"><div class="stitle mb4">&#9888;&#65039; Alertas e a&#231;&#245;es</div>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div class="al ald"><span>&#128680;</span><div class="f1"><div class="fw9">2 pacientes em situa&#231;&#227;o cr&#237;tica</div><div class="mt1" style="font-size:11px;opacity:.85">Requerem resposta imediata.</div></div><button class="btn bd bsm" style="flex-shrink:0" onclick="goV('crisis-form')">Abrir</button></div>
+              <div class="al alw"><span>&#128203;</span><div class="f1"><div class="fw9">8 relat&#243;rios pendentes</div><div class="mt1" style="font-size:11px;opacity:.85">Fam&#237;lias aguardam atualiza&#231;&#227;o.</div></div><button class="btn bo bsm" style="flex-shrink:0" onclick="toast('Relat&#243;rios em breve! &#128196;')">Ver</button></div>
+              <div class="al als"><span>&#9989;</span><div class="f1"><div class="fw9">3 pacientes com alta de manuten&#231;&#227;o</div><div class="mt1" style="font-size:11px;opacity:.85">Evolu&#231;&#227;o excelente &#8212; reavaliar frequ&#234;ncia.</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-scroll -->
+  </div><!-- /main-area -->
+</div><!-- /app -->
+
+<!-- FAB — BALAO DE CHAMADO -->
+<div class="fab-wrap" id="fab" style="display:none">
+  <div class="fab-menu" id="fab-menu">
+    <button class="fab-opt" onclick="fabAct('crise')"><span class="fo-ico">&#9889;</span><div><div style="font-weight:900;font-size:12px">Registrar crise</div><div style="font-size:10px;color:var(--text2);margin-top:1px">Abrir protocolo agora</div></div></button>
+    <button class="fab-opt" onclick="fabAct('chat')"><span class="fo-ico">&#128172;</span><div><div style="font-weight:900;font-size:12px">Chat com a equipe</div><div style="font-size:10px;color:var(--text2);margin-top:1px">Mensagem r&#225;pida 24/7</div></div></button>
+    <button class="fab-opt" onclick="fabAct('samu')"><span class="fo-ico">&#128680;</span><div><div style="font-weight:900;font-size:12px">Emerg&#234;ncia: 192</div><div style="font-size:10px;color:var(--text2);margin-top:1px">Ligar para o SAMU</div></div></button>
+    <button class="fab-opt" onclick="fabAct('videos')"><span class="fo-ico">&#128218;</span><div><div style="font-weight:900;font-size:12px">Materiais de apoio</div><div style="font-size:10px;color:var(--text2);margin-top:1px">V&#237;deos e orienta&#231;&#245;es</div></div></button>
+  </div>
+  <button class="fab-btn" id="fab-btn" onclick="toggleFab()">
+    <div class="fab-pulse"></div>
+    <span id="fab-ico">&#128172;</span>
+    <div class="fab-tip">Abrir chamado</div>
+  </button>
+</div>
+
+<div class="mb" id="modalbg">
+  <div class="modal">
+    <div class="m-title" id="m-title">Confirmar</div>
+    <div class="m-sub" id="m-sub">Tem certeza?</div>
+    <div class="row" style="justify-content:flex-end;gap:7px;margin-top:4px">
+      <button class="btn bo" onclick="closeMod()">Cancelar</button>
+      <button class="btn bp" id="m-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var role='family', dark=false, fabOpen=false, sbCol=false, curNav='nav-f';
+var tbMap={
+  dashboard:{family:['In&#237;cio','Bem-vindo(a) &#224; plataforma T.O'],clinic:['Central de atendimento','Vis&#227;o geral e alertas']},
+  progresso:['Progresso','Evolu&#231;&#227;o detalhada'],
+  atividades:['Atividades','Sugest&#245;es da cl&#237;nica para hoje'],
+  sessoes:['Sess&#245;es','Agenda e hist&#243;rico'],
+  agenda:['Agenda','Atendimentos do dia'],
+  pacientes:['Pacientes','Carteira ativa'],
+  crises:['Crises','Central de resposta r&#225;pida'],
+  chat:['Chat 24/7','Comunica&#231;&#227;o com a equipe'],
+  'crisis-form':['Registrar crise','Protocolo de atendimento'],
+  videos:['Biblioteca de v&#237;deos','Materiais por grau'],
+  'parent-bi':['BI de Evolu&#231;&#227;o','Dashboard da fam&#237;lia'],
+  'clinic-bi':['BI da Cl&#237;nica','Indicadores de gest&#227;o'],
+};
+
+function selRole(r){role=r;['f','c'].forEach(x=>document.getElementById('role-'+x).classList.toggle('active',x===(r==='family'?'f':'c')));document.getElementById('l-btn').textContent=r==='family'?'Entrar como fam&#237;lia':'Entrar como cl&#237;nica';}
+document.getElementById('l-email').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('l-pw').focus()});
+document.getElementById('l-pw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function doLogin(){
+  var em=document.getElementById('l-email').value.trim(), pw=document.getElementById('l-pw').value.trim(), er=document.getElementById('l-err');
+  if(!em||!pw){er.style.display='block';return;} er.style.display='none';
+  toast('Entrando&#8230; &#9989;');
+  setTimeout(function(){
+    document.getElementById('login').classList.remove('active');
+    document.getElementById('app').classList.add('active');
+    document.getElementById('fab').style.display='flex';
+    setupRole(); goV('dashboard');
+  },500);
+}
+
+function setupRole(){
+  var isCl=role==='clinic';
+  document.getElementById('nav-f').classList.toggle('hidden',isCl);
+  document.getElementById('nav-c').classList.toggle('hidden',!isCl);
+  curNav=isCl?'nav-c':'nav-f';
+  document.getElementById('pav').textContent=isCl?'C':'F';
+  document.getElementById('pname').textContent=isCl?'Equipe T.O':'Fam&#237;lia Silva';
+  document.getElementById('prole').textContent=isCl?'Acesso cl&#237;nica':'Acesso fam&#237;lia';
+  chkMob();
+}
+
+function nav(view,navId,btn){
+  document.querySelectorAll('#'+navId+' .nav-item').forEach(function(el){el.classList.remove('active')});
+  btn.classList.add('active');
+  goV(view); closeMob();
+}
+
+function goV(view){
+  document.querySelectorAll('.view').forEach(function(el){el.style.display='none'});
+  var id='v-'+view+(view==='dashboard'?'-'+role:'');
+  var el=document.getElementById(id)||document.getElementById('v-'+view);
+  if(el)el.style.display='block';
+  var info=tbMap[view], t, s;
+  if(view==='dashboard'){t=info[role][0];s=info[role][1];}
+  else if(info){t=info[0];s=info[1];}
+  else{t=view;s='';}
+  document.getElementById('tb-title').innerHTML=t;
+  document.getElementById('tb-sub').innerHTML=s;
+  document.querySelector('.page-scroll').scrollTop=0;
+}
+
+function logout(){
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('login').classList.add('active');
+  document.getElementById('fab').style.display='none';
+  if(fabOpen)toggleFab();
+  toast('At&#233; logo! &#128075;');
+}
+
+function toggleSB(){sbCol=!sbCol;var sb=document.getElementById('sb');sb.classList.toggle('collapsed',sbCol);document.getElementById('sb-tgl').textContent=sbCol?'\u25B6':'\u25C4';}
+function toggleMob(){var sb=document.getElementById('sb'),ov=document.getElementById('sbov'),op=sb.classList.contains('mob-open');sb.classList.toggle('mob-open',!op);ov.classList.toggle('open',!op);}
+function closeMob(){document.getElementById('sb').classList.remove('mob-open');document.getElementById('sbov').classList.remove('open');}
+function chkMob(){document.getElementById('mob-menu').style.display=window.innerWidth<=768?'flex':'none';}
+window.addEventListener('resize',chkMob);
+
+function toggleTheme(){dark=!dark;document.body.setAttribute('data-theme',dark?'dark':'');document.getElementById('tbtheme').textContent=dark?'\u2600\uFE0F':'\uD83C\uDF19';}
+
+var toastT;
+function toast(msg,d){d=d||2600;var el=document.getElementById('toast');el.innerHTML=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show')},d);}
+
+function closeMod(){document.getElementById('modalbg').classList.remove('open');}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMod();});
+
+function markDone(btn){btn.closest('.act').style.opacity='.4';btn.disabled=true;btn.textContent='&#9989;';toast('Atividade conclu&#237;da! &#127881;');}
+
+var curSev=1;
+function setSev(n){curSev=n;[1,2,3].forEach(function(i){var b=document.getElementById('sv'+i);b.className='sv'+(i===n?' sv'+n:'');document.getElementById('si'+i).classList.toggle('hidden',i!==n);});}
+
+function submitCrisis(){
+  var txt=document.getElementById('cr-txt').value.trim();
+  if(!txt){toast('Descreva o que aconteceu antes de enviar.');return;}
+  document.getElementById('cr-ok').classList.remove('hidden');
+  if(curSev===3)toast('&#128680; Grau 3 &#8212; ligue 192 (SAMU) imediatamente!',5000);
+  else toast('Registro enviado com sucesso! &#9989;');
+  document.getElementById('cr-txt').value='';
+  document.querySelector('.page-scroll').scrollTop=0;
+}
+
+var aiR=['Obrigada por entrar em contato! Verificarei com a terapeuta. &#128522;','Entendido! A Dra. Ana vai responder em breve.','Essa informa&#231;&#227;o &#233; muito &#250;til. Obrigada!','Anotei aqui. Na sess&#227;o de hoje vamos abordar isso. &#128153;','Pode ficar tranquila(o). Estamos acompanhando de perto. &#127973;'];
+var aiI=0;
+function nowT(){var d=new Date();return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');}
+function sendMsg(){var inp=document.getElementById('cinput'),txt=inp.value.trim();if(!txt)return;addB('me','Voc&#234;',txt);inp.value='';setTimeout(function(){addB('ot','T.O',aiR[aiI%aiR.length]);aiI++;},900+Math.random()*500);}
+function addB(side,from,txt){var el=document.getElementById('cmsg'),row=document.createElement('div');row.className='cr '+side;var t=nowT();row.innerHTML=side==='ot'?'<div class="cav">'+from.slice(0,2).toUpperCase()+'</div><div><div class="bubble ot">'+txt+'</div><div class="cts">'+t+'</div></div>':'<div><div class="bubble me">'+txt+'</div><div class="cts">'+t+'</div></div>';el.appendChild(row);el.scrollTop=el.scrollHeight;}
+
+function fv(g){['all','1','2','3'].forEach(function(x){document.getElementById('vt-'+x).classList.remove('active')});document.getElementById('vt-'+g).classList.add('active');document.querySelectorAll('.vi').forEach(function(el){el.classList.toggle('hidden',g!=='all'&&el.dataset.g!==g);});}
+function openVid(url){toast('Abrindo v&#237;deo&#8230; &#9654;&#65039;');setTimeout(function(){window.open(url,'_blank')},400);}
+
+var fabOpen=false;
+function toggleFab(){fabOpen=!fabOpen;document.getElementById('fab-menu').classList.toggle('open',fabOpen);var btn=document.getElementById('fab-btn');btn.classList.toggle('open',fabOpen);document.getElementById('fab-ico').innerHTML=fabOpen?'&#10005;':'&#128172;';}
+function fabAct(a){toggleFab();if(a==='crise')goV('crisis-form');else if(a==='chat')goV('chat');else if(a==='samu')toast('&#128680; Ligue agora: 192 (SAMU)',5000);else if(a==='videos')goV('videos');}
+document.addEventListener('click',function(e){var w=document.getElementById('fab');if(fabOpen&&w&&!w.contains(e.target)){fabOpen=true;toggleFab();}});
+
+// init all views hidden except dashboard
+document.querySelectorAll('.view').forEach(function(el){el.style.display='none'});
+document.getElementById('v-dashboard-family').style.display='block';
+chkMob();
+</script>
+</body>
+</html>
